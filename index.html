@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14213d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="足羽のあゆみ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>足羽ソフトボール 3年間のあゆみ</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#14213d;--sub:#5c6378;--ac:#d62828}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1629;--card:#18213a;--ink:#eef1f8;--sub:#a3abc2;--ac:#ff5a4e}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.box{max-width:380px;margin:16vh auto 0;padding:28px 22px;background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
+img{width:72px;height:72px;border-radius:16px}
+h1{font-size:20px;margin:12px 0 4px;line-height:1.4}p{color:var(--sub);font-size:14px;margin:4px 0 18px}
+input{width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border:2px solid #d9dbe3;border-radius:12px;background:var(--bg);color:var(--ink);text-align:center}
+button{margin-top:14px;width:100%;font-size:17px;font-weight:700;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff}
+.err{color:#c0392b;min-height:1.4em;font-size:14px;margin-top:10px}
+/* 起動の演出（26-12-04・重厚版）：暗闇 → 光の柱 → ボールがずしりと現れて波紋 → 金の ASUWA → ボールに吸いこまれてアプリへ。押すと早送り */
+#wait{display:none;position:fixed;inset:0;z-index:10;overflow:hidden;color:#fff;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;background:#000}
+#wait .bg{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 44%,#1a2660 0%,#0a1030 38%,#03050c 72%,#000 100%);opacity:0}
+#wait .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 45%,rgba(0,0,0,.75) 100%)}
+#wait .cam{position:absolute;inset:0}
+#wait .rays{position:absolute;inset:0;pointer-events:none}
+#wait .rays i{position:absolute;top:-12%;bottom:-12%;left:50%;width:var(--w);margin-left:var(--x);background:linear-gradient(180deg,transparent,var(--c) 30%,var(--c) 70%,transparent);
+  opacity:0;transform:scaleY(.15);filter:blur(var(--b));mix-blend-mode:screen}
+#wait .stage{position:absolute;left:50%;top:45%;width:min(88vw,540px);transform:translate(-50%,-50%);transition:transform .95s cubic-bezier(.7,0,.95,.45),opacity .7s ease .2s,filter .8s ease}
+#wait .ball{position:relative;width:min(42vw,220px);aspect-ratio:1;margin:0 auto;opacity:0}
+#wait .ball img{width:100%;height:100%;border-radius:24%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 26px 70px rgba(0,0,0,.7)}
+#wait .ball::before{content:"";position:absolute;inset:0;border-radius:24%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 60%);background-size:260% 100%;background-position:120% 0;mix-blend-mode:overlay}
+#wait .ball::after{content:"";position:absolute;inset:-22%;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(255,200,60,.5),rgba(255,200,60,0) 62%);opacity:0}
+#wait .ring{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;margin:-50% 0 0 -50%;border-radius:50%;border:2px solid rgba(255,214,120,.8);box-shadow:0 0 30px rgba(255,200,80,.6),inset 0 0 30px rgba(255,200,80,.35);opacity:0;pointer-events:none}
+#wait .word{position:relative;margin-top:min(6vw,30px);font:900 min(15.5vw,86px)/1 "Arial Black","Helvetica Neue",-apple-system,"Hiragino Sans",sans-serif;letter-spacing:.07em;white-space:nowrap}
+#wait .word span{display:inline-block;opacity:0;color:#f1c24a;background:linear-gradient(180deg,#fffbe6 0%,#ffe28a 30%,#d9a21e 52%,#8a5a08 60%,#f6d77a 82%,#fff2c0 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #5a0d0d) drop-shadow(0 0 18px rgba(214,40,40,.5))}
+#wait .streak{position:absolute;left:50%;top:58%;width:140%;height:2px;margin-left:-70%;background:linear-gradient(90deg,transparent,rgba(255,230,160,.95),#fff,rgba(255,230,160,.95),transparent);
+  box-shadow:0 0 18px 3px rgba(255,210,110,.6);opacity:0;transform:scaleX(0)}
+#wait .sub{margin-top:min(3.4vw,16px);font-size:min(3.7vw,18px);letter-spacing:.18em;color:#d4d9ec;opacity:0;font-weight:600;white-space:nowrap}
+#wait .load{position:absolute;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));font-size:13px;color:#7f88aa;opacity:0;letter-spacing:.12em}
+#wait .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff3c4,rgba(255,243,196,0) 58%);opacity:0;pointer-events:none}
+/* 動き */
+#wait.play .bg{animation:fade 1.6s ease .2s forwards}
+#wait.play .cam{animation:push 6s linear forwards}
+#wait.play .rays i{animation:ray 2.4s cubic-bezier(.25,.6,.2,1) var(--d) forwards}
+#wait.play .ball{animation:ballIn 1.5s cubic-bezier(.16,1,.3,1) .9s forwards}
+#wait.play .ball::after{animation:glow 2.6s ease-out 1.6s forwards}
+#wait.play .ball::before{animation:glint 1.4s ease-in-out 2.4s forwards}
+#wait.play .ring{animation:ring 1.4s cubic-bezier(.2,.7,.3,1) 1.75s forwards}
+#wait.play .word span{animation:slam .7s cubic-bezier(.2,.9,.25,1) calc(2.25s + var(--i) * .14s) forwards}
+#wait.play .streak{animation:streak 1.3s cubic-bezier(.3,.7,.2,1) 3.05s forwards}
+#wait.play .sub{animation:sub 1.3s ease 3.3s forwards}
+#wait.play .load{animation:fade .8s ease 4.8s forwards}
+#wait.play .stage{animation:jolt .35s ease 1.75s}
+@keyframes fade{to{opacity:1}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes ray{0%{opacity:0;transform:scaleY(.15)}45%{opacity:var(--o);transform:scaleY(1)}100%{opacity:calc(var(--o)*.32);transform:scaleY(1)}}
+@keyframes ballIn{0%{opacity:0;transform:scale(1.35);filter:brightness(0) blur(10px)}55%{opacity:1}100%{opacity:1;transform:none;filter:brightness(1) blur(0)}}
+@keyframes glow{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:.5;transform:scale(1.08)}}
+@keyframes glint{from{background-position:120% 0}to{background-position:-60% 0}}
+@keyframes ring{0%{opacity:.85;transform:scale(.7)}100%{opacity:0;transform:scale(2.9)}}
+@keyframes slam{0%{opacity:0;transform:scale(1.9);filter:blur(10px) drop-shadow(0 4px 0 #5a0d0d)}60%{opacity:1}100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #5a0d0d) drop-shadow(0 0 18px rgba(214,40,40,.5))}}
+@keyframes streak{0%{opacity:0;transform:scaleX(0)}35%{opacity:1;transform:scaleX(.8)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes sub{from{opacity:0;letter-spacing:.42em}to{opacity:1;letter-spacing:.18em}}
+@keyframes jolt{0%,100%{margin-top:0}30%{margin-top:5px}60%{margin-top:-2px}}
+/* 吸いこまれる */
+#wait.out .stage{transform:translate(-50%,-50%) scale(11);opacity:0;filter:blur(4px) brightness(1.6)}
+#wait.out .rays i{animation:rayOut .95s cubic-bezier(.6,0,.95,.5) forwards}
+@keyframes rayOut{from{opacity:calc(var(--o)*.32);transform:scaleY(1)}35%{opacity:var(--o)}to{opacity:0;transform:translateX(calc(var(--x) * 6)) scaleX(7)}}
+#wait.out .flash{animation:flash .95s ease forwards}
+@keyframes flash{50%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#wait.play .ball,#wait.play .word span,#wait.play .sub,#wait.play .bg{animation:fade .5s ease forwards;transform:none;filter:none}#wait .rays,#wait .ring,#wait .streak{display:none}#wait.play .cam,#wait.play .stage{animation:none}#wait.out .stage{transform:translate(-50%,-50%);opacity:0;filter:none}}
+</style></head><body>
+<div class="box" id="box">
+  <img src="apple-touch-icon.png" alt="">
+  <h1>足羽ソフトボール<br>3年間のあゆみ</h1>
+  <p>合言葉を入れてください（次からは入力しなくて大丈夫です）</p>
+  <form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="合言葉" autofocus>
+  <button type="submit">ひらく</button></form>
+  <div class="err" id="err"></div>
+</div>
+<div id="wait" aria-live="polite"><div class="bg"></div><div class="cam"><div class="rays"></div>
+  <div class="stage"><div class="ball"><div class="ring"></div><img src="icon-512.png" alt=""></div>
+    <div class="word" aria-label="ASUWA"><span style="--i:0">A</span><span style="--i:1">S</span><span style="--i:2">U</span><span style="--i:3">W</span><span style="--i:4">A</span></div>
+    <div class="streak"></div><div class="sub">足羽ソフトボール　3年間のあゆみ</div></div></div>
+  <div class="vig"></div><div class="flash"></div><div class="load">読み込んでいます…</div></div>
+<script>
+const SALT="ab6c9b48c12b20d5116b53721102ad87", ITER=200000, KID="7d49efd459dc01e3", LS="asuwa_key";
+const hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFKC").trim()),"PBKDF2",false,["deriveBits"]);
+  return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:hex(SALT),iterations:ITER},base,256);
+}
+/* 本体は圧縮した a.bin。合言葉の確認と同時に読み始める。ほどけない古い端末だけ app.bin */
+const GZ=typeof DecompressionStream!=="undefined";
+let PRE=null; const getBin=()=>PRE||(PRE=fetch(GZ?"a.bin":"app.bin",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); }));
+async function unz(u){ if(u[0]!==0x1f||u[1]!==0x8b) return u; return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); }
+async function open(raw){
+  const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+  let b; try{ b=await getBin(); }catch(e){ PRE=null; b=await (await fetch("app.bin",{cache:"no-cache"})).arrayBuffer(); }
+  const html=new TextDecoder().decode(await unz(new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(b,0,12)},k,new Uint8Array(b,12)))));
+  window.__NK=k;
+  await introExit();
+  try{ sessionStorage.setItem("asuwa.intro","1"); }catch(e){}
+  document.open(); document.write(html); document.close();
+}
+function busy(on){ document.getElementById("box").style.display=on?"none":""; document.getElementById("wait").style.display=on?"block":"none"; if(on) introStart(); else introStop(); }
+/* 起動の演出：最低これだけは見せる（押すと早送り）。データが用意できたら吸いこまれてアプリへ */
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let I0=0, SKIP=false;
+function introStart(){
+  const w=document.getElementById("wait"), r=w.querySelector(".rays");
+  if(!r.children.length){ const C=["#b3161c","#d62828","#c9961a","#f0c040","#1d3f96","#2f5fd0","#e8e2d0"];
+    for(let i=0;i<26;i++){ const e=document.createElement("i"), x=(Math.random()*2-1)*Math.pow(Math.random(),.55)*55;
+      e.style.cssText=`--x:${x.toFixed(1)}vw;--w:${(2+Math.random()*10).toFixed(1)}px;--c:${C[i%C.length]};--o:${(.25+Math.random()*.45).toFixed(2)};--d:${(.3+Math.random()*.9).toFixed(2)}s;--b:${(.5+Math.random()*2.5).toFixed(1)}px`;
+      r.appendChild(e); } }
+  w.classList.remove("out"); void w.offsetWidth; w.classList.add("play"); I0=performance.now(); SKIP=false;
+  w.onclick=()=>{ SKIP=true; };
+}
+function introStop(){ const w=document.getElementById("wait"); w.classList.remove("play","out"); }
+async function introExit(){
+  const w=document.getElementById("wait"); if(w.style.display!=="block") return;
+  const need=RM?300:4300;
+  while(!SKIP && performance.now()-I0<need) await new Promise(r=>setTimeout(r,40));
+  w.classList.add("out"); await new Promise(r=>setTimeout(r,RM?200:900));
+}
+(async()=>{
+  try{ const v=JSON.parse(localStorage.getItem(LS)||"null"); if(v&&v.kid===KID){ busy(true); getBin().catch(()=>{}); await open(unb64(v.k)); return; } }catch(e){ busy(false); }
+})();
+document.getElementById("f").addEventListener("submit",async ev=>{
+  ev.preventDefault(); const err=document.getElementById("err"); err.textContent="";
+  const pw=document.getElementById("pw").value; if(!pw) return;
+  busy(true); getBin().catch(()=>{});
+  try{ const raw=await derive(pw); await open(raw);
+       try{ localStorage.setItem(LS,JSON.stringify({kid:KID,k:b64(raw)})); }catch(e){} }
+  catch(e){ busy(false); err.textContent="合言葉がちがうようです。もう一度入れてください。"; }
+});
+</script>
+</body></html>
